@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=release-1">
+  <link rel="stylesheet" href="css/style.css?v=release-2">
   <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
         if (c.location.hostname !== "datal3x.github.io") return;
@@ -123,8 +123,10 @@
           </label>
           <p class="field-help" id="mic-help">Pauses, pace, pitch and volume. Audio stays on this device.</p>
           <div class="mic-check" id="mic-check">
-            <button type="button" class="btn-quiet" id="btn-mic-check">Check microphone</button>
-            <canvas class="meter" id="setup-meter" width="112" height="6" aria-hidden="true"></canvas>
+            <div class="mic-check-row">
+              <button type="button" class="btn-quiet" id="btn-mic-check">Check microphone</button>
+              <canvas class="meter" id="setup-meter" width="112" height="6" aria-hidden="true"></canvas>
+            </div>
             <span class="mic-status" id="setup-mic-status" role="status"></span>
           </div>
         </div>
@@ -398,10 +400,10 @@
     <button type="button" class="btn-quiet btn-danger" id="btn-clear-history">Clear history</button>
   </dialog>
 
-  <script src="js/topics.js?v=release-1"></script>
-  <script src="js/analysis.js?v=release-1"></script>
-  <script src="js/audio.js?v=release-1"></script>
-  <script src="js/store.js?v=release-1"></script>
-  <script src="js/app.js?v=release-1"></script>
+  <script src="js/topics.js?v=release-2"></script>
+  <script src="js/analysis.js?v=release-2"></script>
+  <script src="js/audio.js?v=release-2"></script>
+  <script src="js/store.js?v=release-2"></script>
+  <script src="js/app.js?v=release-2"></script>
 </body>
 </html>

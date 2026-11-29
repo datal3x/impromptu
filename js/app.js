@@ -365,12 +365,22 @@
     else live.textContent = micText(status) || 'Microphone off';
   }
 
-  /** Level meters draw to canvas: no per-frame DOM changes for session replay to pick up. */
+  /** Level meters draw to canvas: no per-frame DOM changes for session replay to pick up.
+      VU-style ballistics, timed in ms so they match at any refresh rate: rise quickly
+      (half the gap per 16.7 ms), fall slowly (90% of full scale per second). db == null resets. */
   function paintMeter(id, db) {
     var canvas = $(id);
     var g = canvas.getContext('2d');
     var style = getComputedStyle(canvas);
-    var level = db == null ? 0 : Math.max(0, Math.min(1, (db + 60) / 50));
+    var now = performance.now();
+    var dt = canvas.meterAt ? Math.min(100, now - canvas.meterAt) : 16.7;
+    var target = db == null ? 0 : Math.max(0, Math.min(1, (db + 60) / 50));
+    var prev = canvas.meterLevel || 0;
+    var level = db == null ? 0
+      : target > prev ? prev + (target - prev) * (1 - Math.pow(0.5, dt / 16.7))
+      : Math.max(target, prev - 0.9 * dt / 1000);
+    canvas.meterLevel = level;
+    canvas.meterAt = db == null ? 0 : now;
     g.clearRect(0, 0, canvas.width, canvas.height);
     g.fillStyle = style.getPropertyValue('--line').trim() || 'rgba(0,0,0,0.15)';
     g.fillRect(0, 0, canvas.width, canvas.height);
@@ -385,14 +395,29 @@
     micCheck.active = true;
     $('btn-mic-check').textContent = 'Stop check';
     Mic.acquire();
+    renderMicStatus(Mic.status());
+    var shown = '';
+    var heard = false;
+    var voiceMs = 0;
+    var last = performance.now();
     var loop = function() {
       if (!micCheck.active) return;
+      var now = performance.now();
+      var dt = Math.min(100, now - last);
+      last = now;
       var db = Mic.levelDb();
       paintMeter('setup-meter', db);
       if (Mic.ready()) {
-        var s = $('setup-mic-status');
-        s.dataset.tone = '';
-        s.textContent = db > -45 ? 'Hearing you. Levels look good.' : 'Say a few words at your normal volume.';
+        // Latch after ~0.25 s of voice. Short gaps between words drain it slowly; scattered blips don't add up.
+        voiceMs = db > -45 ? voiceMs + dt : Math.max(0, voiceMs - dt / 2);
+        if (voiceMs >= 250) heard = true;
+        var text = heard ? 'Hearing you. Levels look good.' : 'Say a few words at your normal volume.';
+        if (text !== shown) {
+          shown = text;
+          var s = $('setup-mic-status');
+          s.dataset.tone = '';
+          s.textContent = text;
+        }
       }
       micCheck.raf = requestAnimationFrame(loop);
     };
@@ -442,6 +467,7 @@
     flow.state = next;
     document.body.dataset.state = next;
     document.body.dataset.light = '';
+    paintMeter('stage-meter', null); // no level carried across stages or reps
 
     var step = next === 'transition' ? flow.target : next === 'analyzing' ? 'review' : next;
     document.querySelectorAll('.stage-steps li').forEach(function(li) {
@@ -650,11 +676,13 @@
 
   // ─── ANSWER ──────────────────────────────────
 
-  // SpeakEasy lamp scheme: the clock stays ink until amber; no green on stage.
+  // SpeakEasy lamp scheme: the clock stays ink until wrap-up time; no green on stage.
+  // Lamps are named by what they mean, not by colour.
+  var LIGHT_NAME = { amber: 'wrap up', red: 'end' };
   var LIGHT_TEXT = {
     '': '',
-    amber: 'Amber · start wrapping up',
-    red: 'Red · over time, finish your sentence'
+    amber: 'Time to wrap up',
+    red: 'End · finish your sentence'
   };
 
   function initSpeech() {
@@ -666,7 +694,8 @@
     var marks = $('track-marks');
     ['amber', 'red'].forEach(function(name) {
       var tick = el('span', 'track-light', name);
-      tick.dataset.label = clock(lights[name]) + ' ' + name;
+      tick.dataset.lamp = name;
+      tick.dataset.label = clock(lights[name]) + ' ' + LIGHT_NAME[name];
       tick.style.left = lights[name] / lights.stop * 100 + '%';
       marks.appendChild(tick);
     });
@@ -767,6 +796,7 @@
         document.body.dataset.light = '';
         $('light-label').textContent = '';
       }
+      paintMeter('stage-meter', null);
       setPaused(true);
     }
   }

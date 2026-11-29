@@ -8,7 +8,7 @@ Live: https://datal3x.github.io/impromptu/
 
 1. **Question** (5 s): a random question from 610, filtered by category and level.
 2. **Prepare** (15 s to 2 min, default 1 min): the chosen framework's beats are shown as rehearsal marks along the clock.
-3. **Answer** (30 s to 3 min, default 1 min): the clock stays plain until it's time to wrap up. Then the clock and a band under the top bar turn amber, and red once you're over time. The background never changes colour. After a grace period it stops on its own; **Done** ends the answer early.
+3. **Answer** (30 s to 3 min, default 1 min): the clock stays plain until it's time to wrap up. Then the clock and a band under the top bar turn amber ("Time to wrap up"), and red at the end of your time ("End · finish your sentence"). The timeline marks them as "wrap up" and "end". The background never changes colour. After a grace period it stops on its own; **Done** ends the answer early.
 4. **Review**: coach notes, your recording drawn as a timeline, measurements, and a self-review.
 
 Frameworks: Story Arc (Hook, Detail, Example, Close), PREP (Point, Reason, Example, Point), STAR (Situation, Task, Action, Result).

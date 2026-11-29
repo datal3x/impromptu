@@ -232,11 +232,13 @@ select:hover { border-color: var(--ink); }
   flex: 1;
   width: 100%;
   padding: clamp(var(--space-5), 5vw, var(--space-7)) var(--space-4) var(--space-7);
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
 }
 
 .setup {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   width: 100%;
   max-width: 34rem;
@@ -253,6 +255,7 @@ select:hover { border-color: var(--ink); }
 
 .setup-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--space-6);
   width: 100%;
@@ -354,7 +357,7 @@ select.inline-select:hover { background-color: rgba(20, 23, 31, 0.05); }
   white-space: nowrap;
 }
 
-.mic-field { display: grid; justify-items: center; gap: var(--space-2); }
+.mic-field { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-2); width: 100%; }
 .field-help { font-size: 0.875rem; color: var(--ink-3); }
 
 .switch { display: inline-flex; align-items: center; gap: var(--space-3); cursor: pointer; font-weight: 600; }
@@ -384,7 +387,12 @@ select.inline-select:hover { background-color: rgba(20, 23, 31, 0.05); }
 .switch input:checked + .switch-track::after { transform: translateX(1.25rem); }
 .switch input:focus-visible + .switch-track { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-.mic-check { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-3); margin-top: var(--space-2); color: var(--ink); }
+/* Button and meter on their own row, status below: changing text never moves the controls. */
+.mic-check { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 100%; margin-top: var(--space-2); color: var(--ink); }
+.mic-check-row { display: flex; align-items: center; gap: var(--space-3); max-width: 100%; }
+.mic-check-row .meter { flex: 0 1 7rem; min-width: 3rem; }
+#btn-mic-check { flex: none; min-width: 10.5rem; justify-content: center; }
+.mic-check .mic-status { min-height: 1.4em; }
 .mic-check[hidden] { display: none; }
 .mic-status { font-size: 0.875rem; color: var(--ink-2); }
 .mic-status[data-tone="bad"] { color: var(--stop); }
@@ -562,6 +570,9 @@ body[data-state="topic"] .track { padding-top: 0; max-width: 28rem; }
   color: var(--fg-2);
   white-space: nowrap;
 }
+/* The ticks can sit 15 s apart on a 3 min answer: hang "wrap up" left of its tick and "end" right of its tick so they never collide. */
+.track-light[data-lamp="amber"]::after { transform: translateX(calc(-100% - 0.25rem)); }
+.track-light[data-lamp="red"]::after { transform: translateX(0.25rem); }
 .track-line { position: relative; height: 0.25rem; background: var(--line); }
 .track-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--fg); }
 
@@ -887,12 +898,13 @@ body[data-state="analyzing"] .analyzing { display: block; font-size: var(--step-
   .beat-hint { grid-column: 2; }
   .stage-steps { gap: var(--space-3); }
   .stage-steps li:not([aria-current="step"]) { display: none; }
-  .mic-check { padding-left: 0; }
   #take-canvas { height: 12rem; }
 }
 
 @media (max-width: 420px) {
   .filters select { min-width: 0; }
+  /* Room past the track for the "end" caption, which hangs right of its tick. */
+  body[data-state="speech"] .track { margin-right: 2.5rem; }
   .framework-option > span { padding: 0.5rem 0.875rem; font-size: var(--step-0); }
   .stage-btn { padding: 0 var(--space-3); }
   .appbar { padding-left: var(--space-3); padding-right: var(--space-3); }

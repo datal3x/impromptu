@@ -542,7 +542,7 @@
       reading: lengthReading,
       strength: 'You landed inside the time: done at ' + fmt(end) + '.',
       drill: end > L.red
-        ? 'Start your close when the clock turns amber, and land your last line before red.'
+        ? 'Start your close when the clock says wrap up, and land your last line before the end.'
         : 'Add one concrete example before you close; it fills time with substance.'
     });
 
